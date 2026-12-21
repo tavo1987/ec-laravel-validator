@@ -13,11 +13,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
-        laravel: ['11.*', '12.*']
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['11.*', '12.*', '13.*']
         exclude:
           - php: '8.2'
-            laravel: '12.*'
+            laravel: '13.*'
+          - php: '8.5'
+            laravel: '11.*'
 
     name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
 
@@ -32,10 +34,27 @@ jobs:
           extensions: mbstring, xml
           coverage: none
 
-      - name: Install dependencies
+      - name: Validate Composer files
+        run: composer validate --strict
+
+      - name: Test locked dependencies on the minimum PHP version
+        if: matrix.php == '8.2' && matrix.laravel == '12.*'
         run: |
-          composer require "illuminate/support:${{ matrix.laravel }}" "illuminate/validation:${{ matrix.laravel }}" --no-update
-          composer update --prefer-dist --no-interaction
+          composer install --prefer-dist --no-progress --no-interaction
+          composer check-platform-reqs
+          composer audit --locked
+          ./vendor/bin/phpunit
+
+      - name: Resolve dependencies for the selected Laravel version
+        run: >
+          composer update --prefer-dist --no-progress --no-interaction
+          --with "illuminate/support:${{ matrix.laravel }}"
+          --with "illuminate/validation:${{ matrix.laravel }}"
+
+      - name: Check platform requirements and dependencies
+        run: |
+          composer check-platform-reqs
+          composer audit --locked
 
       - name: Run tests
         run: ./vendor/bin/phpunit

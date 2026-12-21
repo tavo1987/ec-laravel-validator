@@ -14,8 +14,15 @@ Laravel validation rules for Ecuadorian identification numbers. Easily validate:
 
 ## Requirements
 
-- PHP 8.2 or higher
-- Laravel 11.x or 12.x
+The current source supports PHP `^8.2`. Laravel 13 requires PHP 8.3 or later.
+
+| Laravel | PHP versions in CI |
+|---------|--------------------|
+| 11.x | 8.2, 8.3, 8.4 |
+| 12.x | 8.2, 8.3, 8.4, 8.5 |
+| 13.x | 8.3, 8.4, 8.5 |
+
+Check the [published package requirements](https://packagist.org/packages/tavo1987/laravel-ec-validator) before installing a tagged release.
 
 ## Introduction
 
@@ -94,6 +101,14 @@ class StoreClientRequest extends FormRequest
     }
 }
 ```
+
+## What's New in v3.1.0
+
+- Adds support for Laravel 13 on PHP 8.3 or later while retaining Laravel 11 and 12 support.
+- Extends automated testing to PHP 8.5 for Laravel 12 and 13.
+- Keeps the same four validation rules and the `tavo1987/ec-validador-cedula-ruc` dependency at `^2.0.2`.
+
+Applications upgrading from v3.0.2 can keep their existing rules, messages and service provider configuration.
 
 ## What's New in v3.0.1
 
